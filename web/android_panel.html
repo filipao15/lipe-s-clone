@@ -12,21 +12,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #09090b;
-      --card: #121217;
-      --card-hover: #18181f;
-      --border: #27272f;
-      --border-glow: rgba(236, 72, 153, 0.3);
+      --bg: #07070c;
+      --card: rgba(18, 18, 28, 0.68);
+      --card-hover: rgba(26, 26, 40, 0.82);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-glow: rgba(236, 72, 153, 0.45);
       --pink: #ec4899;
-      --pink-glow: rgba(236, 72, 153, 0.4);
+      --pink-glow: rgba(236, 72, 153, 0.45);
       --purple: #a855f7;
       --green: #22c55e;
-      --green-glow: rgba(34, 197, 94, 0.35);
+      --green-glow: rgba(34, 197, 94, 0.4);
       --red: #ef4444;
       --yellow: #eab308;
       --cyan: #06b6d4;
-      --text: #f4f4f6;
-      --text-muted: #9ca3af;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --grad-1: #ec4899;
+      --grad-2: #a855f7;
+      --grad-3: #06b6d4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -34,33 +37,88 @@
       color: var(--text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
-      padding: 16px 14px 40px;
+      padding: 16px 14px 48px;
       overflow-x: hidden;
+      position: relative;
+    }
+    /* Aurora Mesh Gradient Animado de Fundo */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.14), transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.12), transparent 50%),
+                  var(--bg);
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+      transition: background 1.2s ease;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 280px; height: 280px;
+      top: -60px; left: -60px;
+      background: radial-gradient(circle, var(--grad-1), transparent 70%);
+    }
+    .blob-2 {
+      width: 320px; height: 320px;
+      bottom: 10%; right: -90px;
+      background: radial-gradient(circle, var(--grad-2), transparent 70%);
+      animation-delay: -5s;
+      animation-duration: 18s;
+    }
+    .blob-3 {
+      width: 240px; height: 240px;
+      top: 45%; left: 30%;
+      background: radial-gradient(circle, var(--grad-3), transparent 70%);
+      opacity: 0.25;
+      animation-delay: -9s;
+      animation-duration: 20s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -22px) scale(1.12); }
+      100% { transform: translate(-18px, 30px) scale(0.95); }
     }
     .header-card {
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(168, 85, 247, 0.08)), var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(168, 85, 247, 0.14), rgba(6, 182, 212, 0.1)), var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
       padding: 16px;
       display: flex;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
       margin-bottom: 14px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
     .avatar-wrapper {
       position: relative;
-      width: 64px;
-      height: 64px;
+      width: 66px;
+      height: 66px;
       flex-shrink: 0;
+      cursor: pointer;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--grad-1), var(--grad-2), var(--grad-3));
+      box-shadow: 0 0 20px var(--pink-glow);
+      transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
+    .avatar-wrapper:active { transform: scale(0.92) rotate(-6deg); }
     .avatar-img {
       width: 100%;
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      border: 2.5px solid var(--pink);
-      box-shadow: 0 0 16px var(--pink-glow);
+      border: 2px solid #09090b;
+      display: block;
     }
     .online-dot {
       position: absolute;
@@ -70,62 +128,97 @@
       height: 14px;
       background: var(--green);
       border-radius: 50%;
-      border: 2px solid var(--card);
-      box-shadow: 0 0 10px var(--green);
+      border: 2px solid #09090b;
+      box-shadow: 0 0 12px var(--green);
       animation: pulse 2s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.18); opacity: 0.8; }
+      50% { transform: scale(1.22); opacity: 0.8; }
     }
     .header-info { flex: 1; min-width: 0; }
-    .header-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.3px; }
-    .header-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .header-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #ffffff, #f9a8d4, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-sub { font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; font-weight: 500; }
     .clock-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
-      background: rgba(255,255,255,0.06);
-      padding: 3px 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 3px 9px;
       border-radius: 12px;
       margin-top: 6px;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
     .master-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      padding: 15px;
-      border-radius: 16px;
+      padding: 16px;
+      border-radius: 18px;
       font-size: 1rem;
       font-weight: 800;
-      border: none;
+      border: 1px solid rgba(255,255,255,0.18);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.2s ease;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      transition: transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28), box-shadow 0.25s ease;
       margin-bottom: 14px;
+      background-size: 200% 200%;
+      animation: gradShift 5s ease infinite;
+    }
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
     .master-on {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
+      background-image: linear-gradient(135deg, #22c55e, #10b981, #06b6d4);
       color: #fff;
-      box-shadow: 0 6px 24px var(--green-glow);
+      box-shadow: 0 8px 28px var(--green-glow);
     }
     .master-off {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
+      background-image: linear-gradient(135deg, #ef4444, #dc2626, #be123c);
       color: #fff;
-      box-shadow: 0 6px 24px rgba(239, 68, 68, 0.35);
+      box-shadow: 0 8px 28px rgba(239, 68, 68, 0.4);
     }
-    .master-btn:active { transform: scale(0.98); }
+    .master-btn:active { transform: scale(0.97); }
     .card {
       background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 15px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    /* Efeito Ripple Interativo */
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(3.5); opacity: 0; }
     }
     .card-title {
       font-size: 0.8rem;
@@ -476,9 +569,33 @@
       background: rgba(236, 72, 153, 0.2);
       border-color: var(--pink);
     }
+    .mood-btn, .action-btn, .freq-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .action-btn:hover, .mood-btn:hover, .freq-btn:hover {
+      border-color: rgba(236, 72, 153, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .stat-pill {
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stat-pill:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
+
+  <!-- FUNDO AURORA GRADIENTE ANIMADO -->
+  <div class="aurora-bg" id="auroraBg">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
 
   <!-- LOCK SCREEN MODAL / TELA DE BLOQUEIO -->
   <div id="lockScreen" class="lock-screen">
@@ -506,7 +623,7 @@
 
   <!-- TOP HEADER -->
   <div class="header-card">
-    <div class="avatar-wrapper">
+    <div class="avatar-wrapper" onclick="cycleAvatar()" title="Toque para trocar a foto">
       <img src="https://raw.githubusercontent.com/filipao15/lipe-s-clone/main/assets/foto_1.png" alt="Clone" class="avatar-img" id="avatarImg" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\'><rect width=\'64\' height=\'64\' fill=\'%23ec4899\'/><text x=\'32\' y=\'38\' font-size=\'24\' fill=\'white\' text-anchor=\'middle\'>lil</text></svg>'">
       <div class="online-dot" id="onlineDot"></div>
     </div>
@@ -878,6 +995,7 @@
         depressivo: '🌧️ Depressivo', revoltado: '😤 Revoltado'
       };
       document.getElementById('currentMoodBadge').innerText = moodLabels[data.forced_mood] || data.forced_mood;
+      applyMoodTheme(data.forced_mood || 'auto');
       document.querySelectorAll('.mood-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.mood === data.forced_mood);
       });
@@ -949,8 +1067,57 @@
     }
 
     function setMood(m) {
+      applyMoodTheme(m);
       sendControl({ forced_mood: m });
     }
+
+    // Paletas Gradientes Dinâmicas por Humor
+    const MOOD_THEMES = {
+      auto:       ['#ec4899', '#a855f7', '#06b6d4'],
+      empolgado:  ['#f43f5e', '#ec4899', '#f59e0b'],
+      zoeira:     ['#eab308', '#f97316', '#ec4899'],
+      reflexivo:  ['#6366f1', '#3b82f6', '#a855f7'],
+      gamer:      ['#10b981', '#06b6d4', '#8b5cf6'],
+      chocado:    ['#f97316', '#ec4899', '#eab308'],
+      depressivo: ['#3b82f6', '#475569', '#6366f1'],
+      revoltado:  ['#ef4444', '#f97316', '#991b1b']
+    };
+
+    function applyMoodTheme(mood) {
+      const palette = MOOD_THEMES[mood] || MOOD_THEMES.auto;
+      const root = document.documentElement.style;
+      root.setProperty('--grad-1', palette[0]);
+      root.setProperty('--grad-2', palette[1]);
+      root.setProperty('--grad-3', palette[2]);
+    }
+
+    // Avatar Interativo (alterna as 5 fotos ao tocar)
+    let avatarIdx = 1;
+    function cycleAvatar() {
+      avatarIdx = (avatarIdx % 5) + 1;
+      const img = document.getElementById('avatarImg');
+      if (img) {
+        img.src = `https://raw.githubusercontent.com/filipao15/lipe-s-clone/main/assets/foto_${avatarIdx}.png`;
+      }
+      if (navigator.vibrate) navigator.vibrate(15);
+      showToast(`📸 Foto ${avatarIdx}/5`);
+    }
+
+    // Efeito Ripple + Feedback Tátil em todos os botões interativos
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, .action-btn');
+      if (!btn) return;
+      if (navigator.vibrate) navigator.vibrate(12);
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple-effect';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 580);
+    });
 
     async function sendAction(act) {
       try {

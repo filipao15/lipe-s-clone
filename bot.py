@@ -46,9 +46,44 @@ AI_API_KEY = (os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY") or "").st
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "meu-clone")
 
-DEBOUNCE_SECONDS = float(os.getenv("DEBOUNCE_SECONDS", "0.8"))
+# Configurações de Tempo Humano, Debounce e Raciocínio
+DEBOUNCE_SECONDS = float(os.getenv("DEBOUNCE_SECONDS", "2.0"))
 PROACTIVE_FIRST_DELAY = float(os.getenv("PROACTIVE_FIRST_DELAY", "45"))
 PROACTIVE_NEXT_DELAY = float(os.getenv("PROACTIVE_NEXT_DELAY", "90"))
+
+
+def calc_human_thinking_seconds(text: str, is_audio: bool = False, mode: str = "humano") -> float:
+    """
+    Calcula o tempo real e natural que uma pessoa leva para:
+    1. Notar a notificação da mensagem que chegou
+    2. Ler o conteúdo com calma e atenção
+    3. Raciocinar, processar e formular a resposta mentalmente antes de começar a digitar.
+    """
+    char_count = len(text.strip())
+    # Tempo de leitura humana (~15 a 20 caracteres por segundo)
+    reading_time = min(char_count * 0.038, 3.2)
+
+    if mode == "rapido":
+        thinking_base = random.uniform(1.2, 2.2)
+    elif mode == "reflexivo":
+        thinking_base = random.uniform(4.0, 7.0)
+    else:  # "humano" (padrão)
+        thinking_base = random.uniform(2.4, 4.8)
+
+    # Perguntas demandam reflexão cognitiva adicional
+    if "?" in text or "¿" in text:
+        thinking_base += random.uniform(0.8, 1.8)
+
+    # Assuntos profundos, fofocas, opiniões ou cosmologia
+    low = text.lower()
+    if any(k in low for k in ("universo", "buraco negro", "james webb", "astro", "porque", "por que", "acha", "opinião", "babado")):
+        thinking_base += random.uniform(1.2, 2.4)
+
+    if is_audio:
+        thinking_base += random.uniform(1.5, 3.0)
+
+    total = reading_time + thinking_base
+    return round(min(max(total, 2.2), 8.5), 2)
 
 
 def calc_human_typing_seconds(text: str) -> float:
@@ -58,7 +93,7 @@ def calc_human_typing_seconds(text: str) -> float:
     """
     char_count = max(1, len(text.strip()))
     base_time = char_count * random.uniform(0.052, 0.068) + random.uniform(0.35, 0.65)
-    return min(max(base_time, 1.15), 3.8)
+    return min(max(base_time, 1.4), 4.2)
 
 # Diretrizes específicas para cada um dos 7 humores
 MOOD_PROFILES: Dict[str, Tuple[str, str]] = {
@@ -749,6 +784,9 @@ class CloneContactBot:
         self.banned_ips: Dict[str, float] = {}  # ip -> timestamp fim do ban
         self.ip_request_history: Dict[str, List[float]] = {}  # ip -> timestamps rate limit
 
+        # Modo de raciocínio antes de responder ("rapido", "humano", "reflexivo")
+        self.thinking_mode: str = "humano"
+
         self._load_control()
 
         # Controle de iniciativa própria (mensagens independentes caso o usuário não responda)
@@ -1366,6 +1404,12 @@ class CloneContactBot:
             print(f"📩 [{contact_name}] enviou: {' | '.join(incoming_messages)} -> [Humor escolhido: {mood_title}]")
 
             self.append_history(chat_id, "user", combined_user_text)
+
+            # Pausa humana de leitura e raciocínio ANTES de começar a digitar
+            is_audio_msg = "[Áudio" in combined_user_text or "[Mandou um áudio" in combined_user_text
+            think_wait = calc_human_thinking_seconds(combined_user_text, is_audio=is_audio_msg, mode=self.thinking_mode)
+            print(f"🧠 [Raciocinando por {think_wait}s antes de digitar...]")
+            await asyncio.sleep(think_wait)
 
             # Começa a mostrar "digitando..." enquanto pensa e calcula o tempo real de digitação
             t_start = time.time()

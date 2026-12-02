@@ -252,12 +252,46 @@ def make_circular_avatar(img_path: Path, size: int = 82, border_color: tuple = (
     return ImageTk.PhotoImage(out)
 
 
+def make_gradient_strip(width: int = 1020, height: int = 5):
+    """Cria uma faixa horizontal com gradiente suave Rosa -> Roxo -> Ciano."""
+    im = Image.new("RGB", (width, height))
+    draw = ImageDraw.Draw(im)
+    c1 = (236, 72, 153)   # Pink
+    c2 = (168, 85, 247)   # Purple
+    c3 = (6, 182, 212)    # Cyan
+    half = max(1, width // 2)
+    for x in range(width):
+        if x < half:
+            t = x / half
+            r = int(c1[0] + (c2[0] - c1[0]) * t)
+            g = int(c1[1] + (c2[1] - c1[1]) * t)
+            b = int(c1[2] + (c2[2] - c1[2]) * t)
+        else:
+            t = (x - half) / max(1, width - half)
+            r = int(c2[0] + (c3[0] - c2[0]) * t)
+            g = int(c2[1] + (c3[1] - c2[1]) * t)
+            b = int(c2[2] + (c3[2] - c2[2]) * t)
+        draw.line([(x, 0), (x, height)], fill=(r, g, b))
+    return ImageTk.PhotoImage(im)
+
+
+def bind_hover(widget, hover_bg: str, normal_bg: str):
+    widget.bind("<Enter>", lambda e: widget.config(bg=hover_bg))
+    widget.bind("<Leave>", lambda e: widget.config(bg=normal_bg))
+
+
 def main():
     root = tk.Tk()
     root.title("Painel Do Meu Clone — Benchmark & Controle Central (PC / Android)")
-    root.geometry("1020x760")
+    root.geometry("1020x766")
     root.configure(bg="#09090b")
     root.resizable(False, False)
+
+    # Faixa superior gradiente vibrante
+    grad_img = make_gradient_strip(1020, 5)
+    grad_lbl = tk.Label(root, image=grad_img, bg="#09090b", bd=0)
+    grad_lbl.image = grad_img
+    grad_lbl.pack(fill="x")
 
     ico_path = ASSETS_DIR / "meu_clone.ico"
     if ico_path.exists():
@@ -525,6 +559,7 @@ def main():
         command=lambda: dispatch_action("proactive_now"),
     )
     btn_act_proact.pack(fill="x", pady=2)
+    bind_hover(btn_act_proact, "#3f3f4e", "#27272f")
 
     btn_act_img = tk.Button(
         act_box,
@@ -538,6 +573,7 @@ def main():
         command=lambda: dispatch_action("image_now"),
     )
     btn_act_img.pack(fill="x", pady=2)
+    bind_hover(btn_act_img, "#3f3f4e", "#27272f")
 
     btn_act_reset = tk.Button(
         act_box,
@@ -551,6 +587,7 @@ def main():
         command=lambda: dispatch_action("reset_memory"),
     )
     btn_act_reset.pack(fill="x", pady=2)
+    bind_hover(btn_act_reset, "#451a2b", "#27272f")
 
     # Seletor de Humor
     tk.Label(
